@@ -66,6 +66,44 @@ footer{background:var(--navy);color:#cfe0f5;padding:26px 0;font-size:13px}
 .empty{text-align:center;padding:36px 18px;color:var(--tx2)}.empty h3{color:var(--tx);margin-bottom:6px}.empty .btn{margin-top:12px}
 .btn.s{min-height:34px}.sb{position:sticky;top:76px}.dash h2{font-size:24px}
 @media(max-width:720px){.sb{position:static}.hero{padding:44px 0 52px}.sec{padding:34px 0}}
+
+/* ===== Mobile & navbar ===== */
+body{overflow-x:clip}html{scroll-padding-top:70px}
+nav .w{overflow:visible;position:relative}
+nav b{margin-right:auto}
+.nl{display:flex;align-items:center;gap:16px}
+.burger{display:none;background:transparent;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;margin-right:-10px}
+.sbm{display:none}
+@media(max-width:720px){
+ body{font-size:14.5px;padding-bottom:70px}
+ .w{padding:0 14px}
+ .burger{display:block}
+ .nl{display:none;position:absolute;top:100%;left:0;right:0;background:var(--navy);flex-direction:column;align-items:stretch;gap:0;padding:4px 14px 16px;box-shadow:0 16px 24px rgba(0,0,0,.35)}
+ .nl.open{display:flex}
+ .nl a{padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px;opacity:1}
+ .nl .btn{margin-top:10px;width:100%;min-height:44px;font-size:14px}
+ .hero{padding:36px 0 44px}
+ .hero p{font-size:15px;margin:12px 0 20px}
+ .hero .btn{display:block;width:100%;margin:0 0 10px;min-height:46px}
+ .hero .btn.o{margin-left:0}
+ .hv .pf{transform:none}.hv .tg{left:10px;bottom:12px}
+ .st{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+ .sec{padding:28px 0}.sec h2{font-size:23px;margin-bottom:14px}
+ .g{grid-template-columns:1fr}
+ .c{padding:15px}
+ .sbm{display:block;margin-bottom:14px;font-weight:600}
+ .sb{display:none}
+ .dash{padding:14px 0}.dash h2{font-size:21px}
+ input,select,textarea{font-size:16px}
+ .btn.s{min-height:38px;padding:6px 12px}
+ .ck{grid-template-columns:1fr 125px}
+ .tl div{font-size:9.5px}
+ .hd{align-items:flex-start}.hd>div{width:100%}.hd>div .btn{flex:1}
+ th,td{padding:8px 6px;font-size:13px}
+ .wa{padding:10px 14px;font-size:13px;right:12px}
+ #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);justify-content:space-between}
+ footer{padding:20px 0;font-size:12px}
+}
 </style></head><body>
 <div id="app"></div><div id="toast"></div><a class="wa" target="_blank" rel="noopener" href="https://wa.me/6281959899405?text=Halo%20CekKost.id%2C%20saya%20mau%20tanya%20layanan%20survei%20kost">Chat WhatsApp</a>
 <script>
@@ -87,7 +125,8 @@ const go=(p,t)=>{pg=p;if(t)tab=t;sel=null;render();scrollTo(0,0)};
 const bdc=s=>/Selesai|Lunas|Disetujui/.test(s)?'ok':/Menunggu|Terjadwal|Sedang/.test(s)?'wr':/Batal|Ditolak/.test(s)?'er':'';
 const B=s=>`<span class="bd ${bdc(s)}">${s}</span>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function nav(){return `<nav><div class="w"><b onclick="go('home')">Cek<i>Kost</i>.id</b><a onclick="go('home')">Beranda</a><a onclick="go('katalog')">Katalog Hunian</a><a onclick="go('home');setTimeout(()=>$('paket').scrollIntoView(),30)">Layanan</a>${me?`<a onclick="go('dash','dash')">Dashboard</a><button class="btn o s" style="color:#fff" onclick="me=null;go('home')">Keluar</button>`:`<button class="btn o s" style="color:#fff" onclick="go('login')">Masuk</button><button class="btn s" onclick="go('reg')">Daftar</button>`}</div></nav>`}
+function nav(){const a=(t,f)=>`<a onclick="${f}">${t}</a>`;
+return `<nav><div class="w"><b onclick="go('home')">Cek<i>Kost</i>.id</b><button class="burger" aria-label="Menu" aria-expanded="false" onclick="const m=$('nm'),o=m.classList.toggle('open');this.setAttribute('aria-expanded',o);this.textContent=o?'\u2715':'\u2630'">\u2630</button><div class="nl" id="nm">${a('Beranda',"go('home')")}${a('Katalog Hunian',"go('katalog')")}${a('Layanan',"go('home');setTimeout(()=>$('paket').scrollIntoView(),30)")}${me?`${a('Dashboard',"go('dash','dash')")}<button class="btn o s" style="color:#fff" onclick="me=null;go('home')">Keluar</button>`:`<button class="btn o s" style="color:#fff" onclick="go('login')">Masuk</button><button class="btn s" onclick="go('reg')">Daftar</button>`}</div></div></nav>`}
 function pkgCards(){return PK.map(k=>`<div class="c pk ${k.hot?'hot':''}"><h3>${k.n}</h3><div class="pr">${rp(k.p)}</div><ul>${k.f.map(f=>`<li>${f}</li>`).join('')}</ul><button class="btn" onclick="order(${k.id})">Pesan paket</button></div>`).join('')}
 function order(id){if(!me){toast('Masuk atau daftar dulu untuk memesan');return go('login')}if(me.role!=='customer'){return toast('Pesanan hanya untuk akun customer')}sel=id;go('dash','pesan');sel=id;render()}
 function catCards(list){return list.length?list.map(p=>`<div class="c">${photo(0,p,p.code)}<h3>${esc(p.name)}</h3><div class="mut">${p.area} · ${p.type}</div><p style="margin:8px 0">${rp(p.price)}/bulan</p><div class="bar"><i style="width:${p.score}%"></i></div><div class="mut" style="font-size:13px;margin:6px 0 10px">Skor checklist ${p.score}/100 · disurvei ${p.date}</div>${B('Terverifikasi')} <button class="btn s" onclick="openD('${p.code}')">Lihat detail</button> <button class="btn o s" style="color:var(--blue)" onclick="cmpAdd('${p.code}')">Bandingkan</button></div>`).join(''):'<p class="mut">Belum ada unit yang cocok. Coba ubah filter pencarian.</p>'}
@@ -104,7 +143,7 @@ function authv(reg){return nav()+`<div class="w sec"><div class="c" style="max-w
 function doLogin(){const u=D.users.find(u=>u.email===$('e').value.trim()&&u.pw===$('p').value);if(!u)return toast('Email atau password salah. Periksa lagi.');me=u;go('dash',u.role==='customer'?'pilih':'dash')}
 function doReg(){const n=$('n').value.trim(),e=$('e').value.trim(),p=$('p').value;if(!n||!/^\S+@\S+\.\S+$/.test(e)||p.length<6)return toast('Isi nama, email valid, dan password minimal 6 karakter');if(D.users.some(u=>u.email===e))return toast('Email sudah terdaftar');const u={id:Date.now(),name:n,email:e,pw:p,role:'customer',phone:$('ph').value};D.users.push(u);save();me=u;go('dash','dash')}
 const MENU={admin:[['dash','Dashboard'],['orders','Pesanan'],['valid','Validasi laporan'],['users','Pengguna']],surveyor:[['dash','Dashboard'],['tasks','Tugas survei']],customer:[['dash','Dashboard'],['pesan','Pesan layanan'],['mine','Pesanan saya'],['lap','Laporan']]};
-function dashv(){const m=MENU[me.role].concat(me.role==='customer'?[['pilih','Pilih kost'],['fav','Favorit'],['cmp','Perbandingan']]:[],me.role==='admin'?[['prop','Data properti'],['pkg','Paket layanan']]:[],me.role==='customer'?[['rvs','Ulasan saya']]:[],me.role==='surveyor'?[['ctt','Catatan lapangan']]:[],[['prof','Profil']],[['nf','Notifikasi ('+D.nt.filter(x=>x.u===me.id).length+')']]);return nav()+`<div class="w dash"><div class="sb">${m.map(([k,l])=>`<a class="${tab===k?'on':''}" onclick="tab='${k}';sel=null;render()">${l}</a>`).join('')}</div><div>${body()}</div></div>`}
+function dashv(){const m=MENU[me.role].concat(me.role==='customer'?[['pilih','Pilih kost'],['fav','Favorit'],['cmp','Perbandingan']]:[],me.role==='admin'?[['prop','Data properti'],['pkg','Paket layanan']]:[],me.role==='customer'?[['rvs','Ulasan saya']]:[],me.role==='surveyor'?[['ctt','Catatan lapangan']]:[],[['prof','Profil']],[['nf','Notifikasi ('+D.nt.filter(x=>x.u===me.id).length+')']]);return nav()+`<div class="w dash"><div class="sb">${m.map(([k,l])=>`<a class="${tab===k?'on':''}" onclick="tab='${k}';sel=null;render()">${l}</a>`).join('')}</div><div><select class="sbm" aria-label="Menu dashboard" onchange="tab=this.value;sel=null;render()">${m.map(([k,l])=>`<option value="${k}" ${tab===k?'selected':''}>${l}</option>`).join('')}</select>${body()}</div></div>`}
 const stat=(l,v)=>`<div class="c"><div class="mut" style="font-size:13px">${l}</div><h2 style="margin:4px 0 0">${v}</h2></div>`;
 function body(){const O=D.orders;if(tab==='nf'){const l=D.nt.filter(x=>x.u===me.id).reverse();return '<h2>Notifikasi</h2><br>'+(l.length?l.map(x=>`<div class="c" style="margin-bottom:8px">${esc(x.m)}<br><small class="mut">${x.d}</small></div>`).join(''):'<div class="c mut">Belum ada notifikasi. Aktivitas pesanan akan muncul di sini.</div>')}if(tab==='cmp'&&me.role==='customer')return cmpv();if(tab==='pilih'&&me.role==='customer')return pilihv();if(tab==='fav'&&me.role==='customer')return favv();if(tab==='pkg'&&me.role==='admin')return pkgv();if(tab==='prop'&&me.role==='admin')return propv();if(tab==='ctt'&&me.role==='surveyor')return cttv();if(tab==='rvs'&&me.role==='customer')return rvsv();if(tab==='prof')return profv();
 if(me.role==='admin'){
